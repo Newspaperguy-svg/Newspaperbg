@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>THE VINTAGE GAZETTE | Extended Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper: #f4f1e8;
+            --ink: #1a1a1a;
+            --sepia: #dcd8cc;
+            --accent: #8b0000;
+            --muted: #666;
+            --line: #b9b3a5;
+            --shadow: rgba(0,0,0,0.08);
+        }
+
+        .dark-mode {
+            --paper: #1a1a1a;
+            --ink: #f4f1e8;
+            --sepia: #121212;
+            --accent: #ff6b6b;
+            --muted: #c7c0b3;
+            --line: #444;
+            --shadow: rgba(0,0,0,0.35);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--sepia);
+            color: var(--ink);
+            font-family: 'Lora', serif;
+            transition: background 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.08;
+            background-image: radial-gradient(circle at 20% 20%, rgba(0,0,0,0.15) 0 1px, transparent 1px),
+                              radial-gradient(circle at 80% 30%, rgba(0,0,0,0.12) 0 1px, transparent 1px),
+                              radial-gradient(circle at 40% 70%, rgba(0,0,0,0.1) 0 1px, transparent 1px);
+            background-size: 120px 120px;
+        }
+
+        .container {
+            max-width: 860px;
+            width: 94%;
+            margin: 0 auto;
+            padding: 28px 0 48px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid var(--ink);
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            cursor: pointer;
+            border: 1px solid var(--ink);
+            background: transparent;
+            color: var(--ink);
+            padding: 8px 12px;
+            font: inherit;
+            transition: transform 0.15s ease, background 0.2s ease;
+        }
+        .btn:hover { transform: translateY(-1px); background: rgba(0,0,0,0.04); }
+
+        .masthead {
+            text-align: center;
+            padding: 18px 0 26px;
+            font-family: 'Playfair Display', serif;
+            border-bottom: 4px double var(--ink);
+            margin-bottom: 32px;
+        }
+        .masthead h1 {
+            margin: 0;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            letter-spacing: -0.04em;
+            line-height: 0.95;
+        }
+        .masthead p {
+            margin: 10px 0 0;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-size: 0.75rem;
+        }
+
+        .composer {
+            background: rgba(255,255,255,0.25);
+            padding: 22px;
+            border: 2px solid var(--line);
+            margin-bottom: 28px;
+            box-shadow: 8px 8px 0 var(--shadow);
+        }
+
+        .composer h3 {
+            margin-top: 0;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.35rem;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 12px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid var(--line);
+            background: rgba(255,255,255,0.55);
+            color: var(--ink);
+            font: inherit;
+            outline: none;
+        }
+
+        textarea { min-height: 120px; resize: vertical; line-height: 1.7; }
+
+        .meta-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.76rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .composer-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .publish-btn {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--ink);
+            color: var(--paper);
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .toolbar {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .news-item {
+            background: var(--paper);
+            padding: 26px;
+            margin-bottom: 24px;
+            border: 1px solid var(--line);
+            box-shadow: 8px 8px 0 var(--shadow);
+            animation: fadeIn 0.45s ease;
+            position: relative;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .tag {
+            display: inline-block;
+            background: var(--ink);
+            color: var(--paper);
+            padding: 3px 10px;
+            font-size: 0.72rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .category {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--accent);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .news-item h2 {
+            font-family: 'Playfair Display', serif;
+            margin: 8px 0 10px;
+            font-size: 1.8rem;
+            line-height: 1.1;
+        }
+
+        .news-item p {
+            line-height: 1.75;
+            margin: 0;
+            white-space: pre-wrap;
+        }
+
+        .news-item img {
+            max-width: 100%;
+            height: auto;
+            margin: 14px 0;
+            border: 1px solid var(--line);
+            display: block;
+        }
+
+        .news-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .action-link {
+            border: none;
+            background: transparent;
+            color: var(--accent);
+            cursor: pointer;
+            padding: 0;
+            font: inherit;
+            font-size: 0.78rem;
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+            border: 1px dashed var(--line);
+            background: rgba(255,255,255,0.2);
+        }
+
+        #preview {
+            display: none;
+            max-width: 160px;
+            margin-top: 10px;
+            border: 1px solid var(--line);
+        }
+
+        @media (max-width: 700px) {
+            .field-row,
+            .toolbar {
+                grid-template-columns: 1fr;
+            }
+            .top-bar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+            .actions {
+                justify-content: flex-start;
+            }
+            .news-item h2 {
+                font-size: 1.45rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-bar">
+        <span id="live-clock">--:--:--</span>
+        <div class="actions">
+            <button class="btn" onclick="toggleDarkMode()">Toggle Theme</button>
+            <button class="btn" onclick="clearAllNews()">Clear All</button>
+        </div>
+    </div>
+
+    <header class="masthead">
+        <h1>THE GAZETTE</h1>
+        <p>Editorial Desk • Vintage Interactive Edition</p>
+    </header>
+
+    <div class="composer">
+        <h3>Editor's Desk</h3>
+
+        <input type="text" id="title" placeholder="Headline...">
+        
+        <div class="field-row">
+            <input type="text" id="tag" placeholder="Tag (e.g. #Breaking)">
+            <select id="cat">
+                <option>Politics</option>
+                <option>Tech</option>
+                <option>Culture</option>
+            </select>
+        </div>
+
+        <input type="file" id="imageInput" accept="image/*" onchange="showPreview(event)">
+        <img id="preview" alt="Image preview">
+
+        <textarea id="body" placeholder="Write your story here..." oninput="updateWordCount()"></textarea>
+
+        <div class="meta-line">
+            <span id="wordCount">Words: 0</span>
+            <span id="statusText">Ready to publish</span>
+        </div>
+
+        <div class="toolbar">
+            <input type="text" id="search" placeholder="Search news..." oninput="renderFromStorage()">
+            <select id="filterCat" onchange="renderFromStorage()">
+                <option value="all">All Categories</option>
+                <option value="Politics">Politics</option>
+                <option value="Tech">Tech</option>
+                <option value="Culture">Culture</option>
+            </select>
+        </div>
+
+        <button class="publish-btn" onclick="postNews()">PUBLISH STORY</button>
+    </div>
+
+    <div id="feed"></div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'newsFeedV2';
+
+    setInterval(() => {
+        document.getElementById('live-clock').innerText = new Date().toLocaleTimeString();
+    }, 1000);
+
+    function loadNews() {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function saveNews(items) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+    }
+
+    function updateWordCount() {
+        const text = document.getElementById('body').value.trim();
+        const count = text ? text.split(/\s+/).filter(Boolean).length : 0;
+        document.getElementById('wordCount').innerText = `Words: ${count}`;
+    }
+
+    function showPreview(event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById('preview');
+        if (!file) {
+            preview.style.display = 'none';
+            preview.src = '';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = e => {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function postNews() {
+        const title = document.getElementById('title').value.trim();
+        const tag = document.getElementById('tag').value.trim();
+        const cat = document.getElementById('cat').value;
+        const body = document.getElementById('body').value.trim();
+        const file = document.getElementById('imageInput').files[0];
+
+        if (!title || !body) {
+            alert("Please fill the headline and body.");
+            return;
+        }
+
+        const statusText = document.getElementById('statusText');
+        statusText.innerText = 'Publishing...';
+
+        const finish = (imgData = null) => {
+            const items = loadNews();
+            items.unshift({
+                id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+                title, tag, cat, body, img: imgData
+            });
+            saveNews(items);
+            renderFromStorage();
+            clearComposer();
+            statusText.innerText = 'Published successfully';
+            setTimeout(() => statusText.innerText = 'Ready to publish', 1500);
+        };
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = e => finish(e.target.result);
+            reader.readAsDataURL(file);
+        } else {
+            finish();
+        }
+    }
+
+    function renderFromStorage() {
+        const feed = document.getElementById('feed');
+        const search = document.getElementById('search').value.trim().toLowerCase();
+        const filterCat = document.getElementById('filterCat').value;
+        const items = loadNews();
+
+        const filtered = items.filter(item => {
+            const haystack = `${item.title} ${item.tag} ${item.cat} ${item.body}`.toLowerCase();
+            const matchesSearch = !search || haystack.includes(search);
+            const matchesCat = filterCat === 'all' || item.cat === filterCat;
+            return matchesSearch && matchesCat;
+        });
+
+        feed.innerHTML = '';
+
+        if (!filtered.length) {
+            feed.innerHTML = `
+                <div class="empty-state">
+                    No articles found.
+                </div>
+            `;
+            return;
+        }
+
+        filtered.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'news-item';
+            div.innerHTML = `
+                <div class="tag">${item.tag || 'General'}</div>
+                <div class="category">${item.cat}</div>
+                <h2>${escapeHtml(item.title)}</h2>
+                ${item.img ? `<img src="${item.img}" alt="News image">` : ''}
+                <p>${escapeHtml(item.body)}</p>
+                <div class="news-actions">
+                    <button class="action-link" onclick="editNews('${item.id}')">Edit</button>
+                    <button class="action-link" onclick="deleteNews('${item.id}')">Delete</button>
+                </div>
+            `;
+            feed.appendChild(div);
+        });
+    }
+
+    function deleteNews(id) {
+        const items = loadNews().filter(item => item.id !== id);
+        saveNews(items);
+        renderFromStorage();
+    }
+
+    function editNews(id) {
+        const items = loadNews();
+        const item = items.find(x => x.id === id);
+        if (!item) return;
+
+        const newTitle = prompt("Edit headline:", item.title);
+        if (newTitle === null) return;
+
+        const newTag = prompt("Edit tag:", item.tag || '');
+        if (newTag === null) return;
+
+        const newBody = prompt("Edit body:", item.body);
+        if (newBody === null) return;
+
+        item.title = newTitle.trim() || item.title;
+        item.tag = newTag.trim();
+        item.body = newBody.trim() || item.body;
+
+        saveNews(items);
+        renderFromStorage();
+    }
+
+    function clearAllNews() {
+        if (!confirm("Are you sure you want to delete all articles?")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        renderFromStorage();
+    }
+
+    function clearComposer() {
+        document.getElementById('title').value = '';
+        document.getElementById('tag').value = '';
+        document.getElementById('body').value = '';
+        document.getElementById('imageInput').value = '';
+        document.getElementById('preview').style.display = 'none';
+        document.getElementById('preview').src = '';
+        document.getElementById('wordCount').innerText = 'Words: 0';
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    window.addEventListener('load', renderFromStorage);
+</script>
+
+</body>
+</html>
